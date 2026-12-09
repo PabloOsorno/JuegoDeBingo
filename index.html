@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noche de Bingo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script type="module" src="js/game.js" defer></script>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="floating-reactions" class="floating-reactions" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-chip" aria-hidden="true">B</div>
+      <div>
+        <h1>Noche de Bingo</h1>
+        <p class="subtitle">Mesa para dos · Sorteo limpio y sin trucos</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-fairness" class="btn-chip" title="Cómo garantizamos que el sorteo es limpio">
+        Juego limpio
+      </button>
+      <button id="btn-sound" class="btn-chip icon-only" title="Activar o silenciar sonido" aria-label="Sonido">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <button id="btn-theme" class="btn-chip icon-only" title="Cambiar tapete de mesa" aria-label="Cambiar tema">
+        <span id="theme-icon">🪵</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- LOBBY -->
+    <section id="screen-lobby" class="screen active">
+      <div class="lobby-header">
+        <h2>Preparen los cartones</h2>
+        <p>Un bingo de verdad para jugar juntos a distancia o en la misma mesa. Sin cuentas, sin anuncios y con cada bola verificada.</p>
+      </div>
+
+      <div class="setup-bar card-surface">
+        <div class="field">
+          <label for="input-player-name">¿Cómo te llamas?</label>
+          <input id="input-player-name" type="text" maxlength="18" placeholder="Ej. Pablo" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="select-stake">¿Qué se apuesta hoy? (opcional)</label>
+          <select id="select-stake">
+            <option value="">Solo por el orgullo</option>
+            <option value="El que pierde invita los tacos 🌮">El que pierde invita los tacos 🌮</option>
+            <option value="El que pierde lava los trastes 🧽">El que pierde lava los trastes 🧽</option>
+            <option value="Masaje de 10 minutos 💆">Masaje de 10 minutos 💆</option>
+            <option value="El que pierde elige la peli 🎬">El que pierde elige la peli 🎬</option>
+            <option value="Postre en la próxima cita 🍰">Postre en la próxima cita 🍰</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <!-- Crear Sala -->
+        <div class="mode-card card-surface">
+          <div class="card-kicker">A distancia</div>
+          <h3>Abre una mesa privada</h3>
+          <p>Crea la sala, mándale el enlace a tu pareja y jueguen cada quien desde su teléfono o compu.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="select-pattern">¿Cómo se gana?</label>
+              <select id="select-pattern">
+                <option value="line">Una línea (recta o diagonal)</option>
+                <option value="corners">4 esquinas + centro</option>
+                <option value="x">Letra X completa</option>
+                <option value="blackout">Cartón lleno</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="select-speed">Ritmo del bombo</label>
+              <select id="select-speed">
+                <option value="manual">Manual (tú sacas cada bola)</option>
+                <option value="4500" selected>Normal (cada 4.5s)</option>
+                <option value="3000">Movido (cada 3s)</option>
+                <option value="6500">Tranquilo (cada 6.5s)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-create-room" class="btn btn-primary full-width">
+            Abrir mesa e invitar
+          </button>
+        </div>
+
+        <!-- Unirse -->
+        <div class="mode-card card-surface">
+          <div class="card-kicker">Con invitación</div>
+          <h3>Entra a su mesa</h3>
+          <p>Si ya te pasaron un código o abriste el enlace de invitación, entra directo desde aquí.</p>
+
+          <div class="field">
+            <label for="input-room-code">Código de la mesa</label>
+            <input id="input-room-code" type="text" maxlength="20" placeholder="Ej. BINGO-7492" autocomplete="off" />
+          </div>
+
+          <p id="lobby-status" class="status-msg" role="status"></p>
+
+          <button id="btn-join-room" class="btn btn-secondary full-width">
+            Sentarme a jugar
+          </button>
+        </div>
+
+        <!-- Mismo dispositivo -->
+        <div class="mode-card card-surface">
+          <div class="card-kicker">En persona</div>
+          <h3>Misma pantalla</h3>
+          <p>¿Están juntos en el sillón? Saquen dos cartones frente a frente o echa una partida rápida solo.</p>
+
+          <div class="local-buttons">
+            <button id="btn-local-2p" class="btn btn-outline full-width">2 jugadores aquí mismo</button>
+            <button id="btn-local-1p" class="btn btn-ghost full-width">Practicar solo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SALA DE ESPERA -->
+    <section id="screen-waiting" class="screen">
+      <div class="waiting-card card-surface">
+        <div class="waiting-badge">Mesa abierta</div>
+        <h2>Esperando al otro jugador</h2>
+        <p class="waiting-sub">Mándale el enlace directo o el código para que entre:</p>
+
+        <div class="room-code-box">
+          <span id="display-room-code" class="code-text">BINGO-0000</span>
+          <div class="code-buttons">
+            <button id="btn-copy-code" class="btn btn-small btn-outline">Copiar código</button>
+            <button id="btn-copy-link" class="btn btn-small btn-primary">Copiar enlace</button>
+          </div>
+        </div>
+
+        <div class="players-roster">
+          <div class="roster-item">
+            <span class="dot online"></span>
+            <span id="waiting-host-name">Anfitrión</span>
+            <span class="tag">Abre la mesa</span>
+          </div>
+          <div class="roster-item">
+            <span class="dot waiting" id="guest-dot"></span>
+            <span id="waiting-guest-name">Esperando a que entre...</span>
+            <span class="tag" id="guest-tag">Invitado</span>
+          </div>
+        </div>
+
+        <div class="waiting-meta">
+          <span>Gana: <strong id="waiting-pattern-label">Una línea</strong></span>
+          <span>Ritmo: <strong id="waiting-speed-label">Normal</strong></span>
+          <span id="waiting-stake-wrap" class="hidden">Apuesta: <strong id="waiting-stake-label"></strong></span>
+        </div>
+
+        <div class="waiting-actions">
+          <button id="btn-start-match" class="btn btn-primary" disabled>¡Empezar partida!</button>
+          <button id="btn-leave-waiting" class="btn btn-ghost">Salir</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA DE JUEGO -->
+    <section id="screen-game" class="screen">
+      <!-- Marcador de la noche + apuesta -->
+      <div class="session-banner card-surface">
+        <div class="scoreboard">
+          <div class="score-side me">
+            <span class="score-name" id="me-name">Tú</span>
+            <span class="score-num" id="me-wins">0</span>
+          </div>
+          <div class="score-divider">vs</div>
+          <div class="score-side opp" id="opponent-chip">
+            <span class="score-num" id="opp-wins">0</span>
+            <span class="score-name" id="opp-name">Oponente</span>
+          </div>
+        </div>
+
+        <div class="session-info">
+          <span class="meta-pill" id="game-pattern-pill">Una línea</span>
+          <span class="meta-pill stake-pill hidden" id="game-stake-pill"></span>
+          <span id="opp-alert" class="opp-alert hidden">🔥 ¡Tu rival está a 1 bola!</span>
+        </div>
+
+        <div class="session-actions">
+          <span class="opp-status-text" id="opp-progress">0 marcadas</span>
+          <button id="btn-exit-game" class="btn btn-small btn-ghost">Salir</button>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <!-- Bombo y tablero maestro -->
+        <aside class="caller-panel card-surface">
+          <div class="caller-top">
+            <span class="caller-title">El Bombo</span>
+            <button id="game-hash-pill" class="fair-link" title="Ver prueba de sorteo limpio">Sorteo limpio ✓</button>
+          </div>
+
+          <div class="current-ball-stage">
+            <div class="ball-pedestal">
+              <div id="current-ball" class="bingo-ball empty">
+                <span class="ball-letter">-</span>
+                <span class="ball-number">--</span>
+              </div>
+            </div>
+
+            <p id="caller-quip" class="caller-quip">Listo para girar el bombo</p>
+
+            <div id="ball-timer-bar" class="timer-bar-wrap hidden">
+              <div id="ball-timer-fill" class="timer-bar-fill"></div>
+            </div>
+            <p id="caller-status" class="caller-status">0 de 75 bolas cantadas</p>
+          </div>
+
+          <div class="caller-controls" id="host-controls">
+            <button id="btn-draw-ball" class="btn btn-primary full-width">Sacar siguiente bola</button>
+            <button id="btn-toggle-auto" class="btn btn-outline full-width hidden">Pausar bombo</button>
+          </div>
+
+          <div class="recent-balls">
+            <h4>Últimas que salieron</h4>
+            <div id="recent-balls-list" class="recent-list"></div>
+          </div>
+
+          <div class="board-tracker">
+            <div class="tracker-header">
+              <h4>Tablero general</h4>
+              <span id="balls-count">0 / 75</span>
+            </div>
+            <div id="master-board" class="master-board"></div>
+          </div>
+        </aside>
+
+        <!-- Área de cartones y reacciones -->
+        <section class="cards-area">
+          <!-- Reacciones rápidas (solo en modo online) -->
+          <div id="reactions-bar" class="reactions-bar card-surface hidden">
+            <span class="reactions-label">Manda un pique:</span>
+            <div class="reactions-buttons">
+              <button class="react-btn" data-react="🔥 ¡A una!">🔥 ¡A una!</button>
+              <button class="react-btn" data-react="😤 ¡Me la robaste!">😤 ¡Me la robaste!</button>
+              <button class="react-btn" data-react="👀 Suerte...">👀 Suerte...</button>
+              <button class="react-btn" data-react="💃 ¡Esa es mía!">💃 ¡Esa es mía!</button>
+              <button class="react-btn" data-react="🍀 Toca madera">🍀 Toca madera</button>
+            </div>
+          </div>
+
+          <div id="cards-container" class="cards-container">
+            <!-- Cartón Jugador 1 -->
+            <article class="paper-card" id="card-wrap-p1">
+              <div class="paper-card-top">
+                <div>
+                  <span class="paper-owner" id="card-title-p1">Tu cartón</span>
+                  <span class="paper-sub" id="me-progress">0 marcadas</span>
+                </div>
+                <div class="paper-tools">
+                  <button id="btn-reroll-card" class="btn-mini" title="Cambiar por otro cartón antes de empezar">Otro cartón</button>
+                  <label class="auto-daub-toggle">
+                    <input type="checkbox" id="chk-auto-daub" />
+                    <span>Auto-marcar</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="bingo-letters">
+                <span class="col-b">B</span>
+                <span class="col-i">I</span>
+                <span class="col-n">N</span>
+                <span class="col-g">G</span>
+                <span class="col-o">O</span>
+              </div>
+
+              <div id="bingo-grid-p1" class="bingo-grid"></div>
+
+              <button id="btn-bingo-p1" class="btn-bingo" disabled>
+                ¡BINGO!
+              </button>
+            </article>
+
+            <!-- Cartón Jugador 2 (solo local 2P) -->
+            <article class="paper-card hidden" id="card-wrap-p2">
+              <div class="paper-card-top">
+                <div>
+                  <span class="paper-owner" id="card-title-p2">Jugador 2</span>
+                  <span class="paper-sub">Frente a frente</span>
+                </div>
+              </div>
+
+              <div class="bingo-letters">
+                <span class="col-b">B</span>
+                <span class="col-i">I</span>
+                <span class="col-n">N</span>
+                <span class="col-g">G</span>
+                <span class="col-o">O</span>
+              </div>
+
+              <div id="bingo-grid-p2" class="bingo-grid"></div>
+
+              <button id="btn-bingo-p2" class="btn-bingo" disabled>
+                ¡BINGO J2!
+              </button>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE VICTORIA -->
+  <div id="modal-victory" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content card-surface victory-box">
+      <div class="trophy" id="victory-emoji">🏆</div>
+      <h2 id="victory-title">¡BINGO!</h2>
+      <p id="victory-subtitle">¡Ronda ganada!</p>
+      <div class="victory-stats" id="victory-stats"></div>
+      <div class="victory-actions">
+        <button id="btn-play-again" class="btn btn-primary">Echar la revancha</button>
+        <button id="btn-victory-menu" class="btn btn-ghost">Volver al inicio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE JUEGO LIMPIO -->
+  <div id="modal-fairness" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content card-surface fairness-box">
+      <div class="modal-header">
+        <h3>¿Cómo sabemos que es 100% justo?</h3>
+        <button id="btn-close-fairness" class="btn-chip icon-only" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="fairness-body">
+        <p>Antes de que salga la primera bola, el juego baraja las 75 bolas usando el generador aleatorio seguro de tu navegador (<code>crypto.getRandomValues</code>) y sella el orden con una huella digital.</p>
+        <p>Así nadie —ni siquiera quien abre la mesa— puede cambiar las bolas a mitad de partida, y el botón <strong>¡BINGO!</strong> solo funciona si tus números de verdad salieron.</p>
+        <div class="fair-item">
+          <label>Huella sellada de esta ronda (SHA-256):</label>
+          <code id="fair-hash-display">Se genera al empezar la partida</code>
+        </div>
+        <div class="fair-item">
+          <label>Orden revelado al terminar:</label>
+          <code id="fair-seed-display">Se muestra automáticamente cuando alguien canta Bingo.</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="alert"></div>
+</body>
+</html>
